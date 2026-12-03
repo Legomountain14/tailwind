@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "tailwind",
+	"version": "${version}",
+	"name": "Tailwind",
+	"description": "This is an example description! Tell everyone what your mod is about!",
+	"authors": [ "zn0n_", "rezelyn" ],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "MIT",
+	"icon": "assets/tailwind/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [ "dev.zn0n.tailwind.Tailwind" ],
+		"mixinsquared": [
+			"dev.zn0n.tailwind.mixin.plugin.TailwindMS"
+		],
+		"mixinsquared-adjuster": [ "dev.zn0n.tailwind.mixin.plugin.IrisMixinAdjuster" ]
+	},
+	"mixins": [ "tailwind.mixins.json" ],
+	"depends": {
+		"fabricloader": ">=${loader}",
+		"minecraft": "${minecraft}",
+		"java": ">=21",
+		"fabric-api": "*",
+		"wathe": ">=1.4-1.21.1",
+		"owo": "*"
+	}
+}
