@@ -7,6 +7,7 @@
     "text.config.tailwind.option.scenery.limitTerrainGraphUpdates": "Limit terrain graph updates",
     "text.config.tailwind.option.scenery.limitTerrainGraphUpdates.tooltip": "Reduces how often the renderer updates its terrain visibility graph.",
     "text.config.tailwind.option.snow.noSnow": "Disable train snow",
+    "text.config.tailwind.option.snow.useWatheSnow": "Use Wathe snow instead of Tailwind's implementation",
     "text.config.tailwind.option.snow.ribbons": "Use snow ribbons",
     "text.config.tailwind.option.snow.ribbons.tooltip": "Draws sheets of moving snow around the train. These are much less CPU intensive, but can look worse without accompanying particles.",
     "text.config.tailwind.option.snow.insideParticlesPerTick": "Indoor particles per tick",

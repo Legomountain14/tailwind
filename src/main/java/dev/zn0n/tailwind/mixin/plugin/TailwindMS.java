@@ -37,8 +37,7 @@ public class TailwindMS implements MixinCanceller {
         if (!watheIsCorrectVersion) return false;
 
         return switch (mixinClassName) {
-            case "dev.doctor4t.wathe.mixin.client.scenery.CameraMixin",
-                 "dev.doctor4t.wathe.mixin.client.scenery.ClientWorldMixin" -> true;
+            case "dev.doctor4t.wathe.mixin.client.scenery.CameraMixin" -> true;
 
             case "dev.doctor4t.wathe.mixin.compat.sodium.DefaultChunkRendererMixin",
                  "dev.doctor4t.wathe.mixin.compat.sodium.OcclusionCullerMixin",

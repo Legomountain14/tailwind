@@ -16,9 +16,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.LightType;
 
 public class TailwindSnow {
-    private static final RenderLayer LAYER = RenderLayer.getEntityTranslucentEmissive(Tailwind.tex("environment", "train_snow"), false);
+    private static final RenderLayer LAYER = RenderLayer.getEntityTranslucent(Tailwind.tex("environment", "train_snow"));
     private static final int MAX_LAYERS = 12;
     private static final int SEGMENT_LENGTH = 4;
     private static final double NOSE_LENGTH = 12.0;
@@ -52,6 +53,7 @@ public class TailwindSnow {
     }
 
     public static void tick(MinecraftClient client) {
+        if (Tailwind.CONFIG.snow.useWatheSnow()) return;
         ClientWorld world = client.world;
         ClientPlayerEntity player = client.player;
 
@@ -98,6 +100,7 @@ public class TailwindSnow {
     }
 
     public static void render(WorldRenderContext context) {
+        if (Tailwind.CONFIG.snow.useWatheSnow()) return;
         if (Tailwind.CONFIG.snow.noSnow() || !Tailwind.CONFIG.snow.ribbons() || activeWorld != context.world()) return;
 
         VertexConsumerProvider consumers = context.consumers();
@@ -118,7 +121,7 @@ public class TailwindSnow {
         float delta = context.tickCounter().getTickDelta(false);
         double tick = context.world().getTime() + (double) delta;
         float inside = 1.0f - MathHelper.lerp(delta, previousOutdoorBlend, outdoorBlend);
-        VertexConsumer vertices = consumers.getBuffer(RenderLayer.getEntityAlpha(Tailwind.tex("environment", "train_snow")));
+        VertexConsumer vertices = consumers.getBuffer(LAYER);
         MatrixStack.Entry pose = matrices.peek();
 
         drawStack(vertices, pose, camera, hull, minX, maxX, tick, Tailwind.CONFIG.snow.outsideLayers(), Tailwind.CONFIG.snow.outsideDistance(), Tailwind.CONFIG.snow.outsideSpacing(), Tailwind.CONFIG.snow.ribbonOpacity(), MAX_LAYERS, 4);
@@ -185,11 +188,12 @@ public class TailwindSnow {
             z = wall + side * distance;
         }
 
+        BlockPos pos = BlockPos.ofFloored(x, y, z);
         vertices.vertex(pose.getPositionMatrix(), (float) (x - camera.x), (float) (y - camera.y), (float) (z - camera.z))
                 .color(255, 255, 255, alpha)
                 .texture(u, v)
                 .overlay(OverlayTexture.DEFAULT_UV)
-                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE)
+                .light(LightmapTextureManager.pack(activeWorld.getLightLevel(LightType.BLOCK, pos), Math.max(10, activeWorld.getLightLevel(LightType.SKY, pos))))
                 .normal(pose, 0.0f, side == 0 ? 1.0f : 0.0f, side);
     }
 }

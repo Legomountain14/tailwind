@@ -1,6 +1,6 @@
 plugins {
 	id("com.modrinth.minotaur") version "2+"
-	id("fabric-loom") version "1.17+"
+	id("fabric-loom") version "1.19+"
 	id("maven-publish")
 	id("java")
 }
@@ -62,8 +62,8 @@ dependencies {
 	modLocalRuntime("maven.modrinth:sodium:${property("deps.sodium")}")
 	modCompileOnly("maven.modrinth:iris:${property("deps.iris")}")
 	modLocalRuntime("maven.modrinth:iris:${property("deps.iris")}")
-	modLocalRuntime("maven.modrinth:midnightlib:${property("deps.midnightlib")}")
-	modLocalRuntime("foundry.imguimc:imguimc-fabric-${property("env.minecraft")}:${property("deps.imguimc")}")
+	modLocalRuntime("maven.modrinth:midnightlib:${property("r.deps.midnightlib")}")
+	modLocalRuntime("maven.modrinth:simple-voice-chat:fabric-${property("env.minecraft")}-${property("r.deps.voicechat")}")
 	modLocalRuntime("com.terraformersmc:modmenu:${property("r.deps.mod_menu")}")
 }
 
