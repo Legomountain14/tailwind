@@ -18,12 +18,12 @@ repositories {
 		filter { groups.forEach(::includeGroup) }
 	}
 
-	strictMaven("https://maven.ladysnake.org/releases", "Ladysnake [Wathe, CCA, Ratatouille]")
+	strictMaven("https://maven.ladysnake.org/releases", "Ladysnake [CCA, Ratatouille]")
 	strictMaven("https://maven.wispforest.io/releases/", "WispForest [OwO]")
 	strictMaven("https://maven.blamejared.com/", "BlameJared [Veil]")
 	strictMaven("https://maven.ryanhcode.dev/releases", "RyanHCode [ImGuiMC]")
 	strictMaven("https://maven.terraformersmc.com/", "Terraformers [Mod Menu]")
-	strictMaven("https://api.modrinth.com/maven", "Modrinth [Sodium, Iris]")
+	strictMaven("https://api.modrinth.com/maven", "Modrinth [Sodium, Iris, Wathe]")
 	strictMaven("https://maven.maxhenkel.de/releases", "Max Henkel [Voice Chat]")
 	strictMaven("https://maven.maxhenkel.de/repository/public", "Max Henkel But Different [Voice Chat]")
 	strictMaven("https://maven.uuid.gg/releases", "Datasync [Wathe/Ratatouille]")
@@ -44,10 +44,7 @@ dependencies {
 	modImplementation("net.fabricmc:fabric-loader:${property("env.loader")}")
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fapi")}")
 
-	modApi("dev.doctor4t:wathe:${property("deps.wathe")}") {
-		exclude(group = "maven.modrinth", module = "sodium")
-		exclude(group = "maven.modrinth", module = "iris")
-	}
+	modApi("dev.doctor4t:wathe:${property("deps.wathe")}")
 	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${property("deps.cca")}")
 	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${property("deps.cca")}")
 	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-world:${property("deps.cca")}")
