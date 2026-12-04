@@ -44,7 +44,7 @@ dependencies {
 	modImplementation("net.fabricmc:fabric-loader:${property("env.loader")}")
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fapi")}")
 
-	modApi("dev.doctor4t:wathe:${property("deps.wathe")}")
+	modApi("maven.modrinth:wathe:${property("deps.wathe")}")
 	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${property("deps.cca")}")
 	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${property("deps.cca")}")
 	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-world:${property("deps.cca")}")
@@ -62,6 +62,7 @@ dependencies {
 	modLocalRuntime("maven.modrinth:sodium:${property("deps.sodium")}")
 	modCompileOnly("maven.modrinth:iris:${property("deps.iris")}")
 	modLocalRuntime("maven.modrinth:iris:${property("deps.iris")}")
+	modLocalRuntime("maven.modrinth:midnightlib:${property("deps.midnightlib")}")
 	modLocalRuntime("foundry.imguimc:imguimc-fabric-${property("env.minecraft")}:${property("deps.imguimc")}")
 	modLocalRuntime("com.terraformersmc:modmenu:${property("r.deps.mod_menu")}")
 }
