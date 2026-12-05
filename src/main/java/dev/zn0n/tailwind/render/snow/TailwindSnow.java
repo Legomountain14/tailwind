@@ -52,10 +52,9 @@ public class TailwindSnow {
         spawnRemainder = 0.0f;
     }
 
-    public static void tick(MinecraftClient client) {
+    public static void tick(ClientWorld world) {
         if (Tailwind.CONFIG.snow.useWatheSnow()) return;
-        ClientWorld world = client.world;
-        ClientPlayerEntity player = client.player;
+        ClientPlayerEntity player = MinecraftClient.getInstance().player;
 
         if (player == null || player.getWorld() != world || Tailwind.CONFIG.snow.noSnow() || WatheClient.gameComponent == null || !WatheClient.isTrainMoving() || !WatheClient.getTrainComponent().isSnowing()) {
             reset();
