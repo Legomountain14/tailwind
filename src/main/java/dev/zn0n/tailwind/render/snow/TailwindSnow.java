@@ -148,7 +148,7 @@ public class TailwindSnow {
         double crossSpan = baseSpan + 2.0 * sidePadding;
         double repeatsAcross = 2.0 * crossSpan / Math.max(1.0, baseSpan);
 
-        double vOrigin = phase.v() - tick * RIBBON_FALL_SPEED * phase.speedScale() * repeatsAcross / crossSpan;
+        double vOrigin = side == 0 ? phase.v() : phase.v() - tick * RIBBON_FALL_SPEED * phase.speedScale() * repeatsAcross / crossSpan;
         vOrigin -= Math.floor(vOrigin);
 
         float topV = (float) vOrigin;
