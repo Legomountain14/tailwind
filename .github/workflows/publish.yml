@@ -29,7 +29,6 @@ jobs:
         run: chmod +x gradlew
 
       - name: Publish to Modrinth
-        if: github.event.inputs.target == 'modrinth' || github.event.inputs.target == 'both'
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: |

@@ -104,7 +104,7 @@ tasks {
 	}
 
 	remapJar {
-		archiveFileName.set("${prop("mod.archives_base_name")}-${prop("mod.version")}+$buildNum-mc${prop("env.minecraft")}")
+		archiveFileName.set("${prop("mod.archives_base_name")}-${prop("mod.version")}+$buildNum-mc${prop("env.minecraft")}.jar")
 	}
 }
 
