@@ -10,7 +10,8 @@
         "scenery.sodium.SectionManagerMixin",
         "scenery.sodium.TerrainGraphMixin",
         "snowfall.SnowflakeParticleMixin",
-        "snowfall.WatheClientWorldMixin"
+        "snowfall.WatheClientWorldMixin",
+        "WatheConfigMixin"
     ],
     "injectors": {
         "defaultRequire": 1
