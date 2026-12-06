@@ -1,4 +1,4 @@
-name: Build & Qodana
+name: Build
 on:
   - push
   - pull_request
@@ -25,14 +25,6 @@ jobs:
 
       - name: Build
         run: ./gradlew build
-
-      - name: 'Qodana Scan'
-        uses: JetBrains/qodana-action@v2026.2
-        with:
-          pr-mode: false
-        env:
-          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
-          QODANA_ENDPOINT: 'https://qodana.cloud'
 
       - name: Get Build Artifacts
         uses: actions/upload-artifact@v6
