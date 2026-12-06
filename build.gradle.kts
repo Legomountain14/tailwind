@@ -132,7 +132,7 @@ publishMods {
 		minecraftVersions.add("1.21.1")
 
 		requires {
-			slug = "fabric.api"
+			slug = "fabric-api"
 			version = prop("deps.fapi")
 		}
 
