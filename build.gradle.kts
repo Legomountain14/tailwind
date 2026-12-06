@@ -123,7 +123,7 @@ publishMods {
 		else -> error("Invalid mod.release: $release")
 	}
 	modLoaders.add("fabric")
-	dryRun = !present("MODRINTH_TOKEN") || !present("GITHUB_TOKEN")
+	dryRun = env("GITHUB_ACTIONS") != "true"
 
 	modrinth {
 		projectId = prop("publish.modrinth")
