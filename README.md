@@ -8,6 +8,10 @@ Tailwind is an optimization mod for [Wathe](https://modrinth.com/project/XoU7Lf7
 - Replace the default camera shake system with a world shake system to prevent more chunk cache tomfoolery with iris shaders.
 - Replace the default snow particle system with a combination of particles and 2d textures rendered alongside the train.
 
+## Fixes:
+
+- Fix the Wathe bug that causes the game to crash when starting the game for the first time.
+
 ## Compatibility:
 - Wathe - [1.4.1-1.21.1](https://modrinth.com/mod/wathe/version/1.4.1-1.21.1)
 - Sodium - [mc1.21.1-0.8.13-fabric](https://modrinth.com/mod/sodium/version/mc1.21.1-0.8.13-fabric) and [mc1.21.1-0.8.14-beta.3-fabric](https://modrinth.com/mod/sodium/version/mc1.21.1-0.8.14-beta.3-fabric)
