@@ -1,0 +1,20 @@
+version: "1.0"
+profile:
+  name: qodana.starter
+projectJDK: "25"
+linter: jetbrains/qodana-jvm-community:2026.3
+include:
+  - name: JvmLinesOfCodeInspection
+  - name: QodanaJavaSanity
+  - name: TodoComment
+  - name: RedundantSuppression
+  - name: OverlyStrongTypeCast
+  - name: MethodOnlyUsedFromInnerClass
+  - name: StaticMethodOnlyUsedInOneClass
+exclude:
+  - name: IncorrectFormatting
+  - name: InconsistentLineSeparators
+  - name: ProblematicWhitespace
+  - name: CommentedOutCode
+  - name: Unused
+  - name: Deprecation
