@@ -23,8 +23,8 @@ public class TailwindSnow {
     private static final RenderLayer DEBUG_LAYER = RenderLayer.getEntityTranslucent(Tailwind.tex("environment", "debug_train_snow"));
     private static final int MAX_LAYERS = 12;
     private static final int SEGMENT_LENGTH = 4;
-    private static final double TILE_SIZE = 16.0;
-    private static final double END_FADE = 8.0;
+    private static final double TILE_WIDTH = 16, TILE_HEIGHT = 8;
+    private static final double END_FADE = 8;
     private static final double RIBBON_FALL_SPEED = 0.08;
     private static final RibbonPhase[][] RIBBON_PHASES = createRibbonPhases();
 
@@ -149,24 +149,24 @@ public class TailwindSnow {
 
     private static void drawRibbon(VertexConsumer vertices, MatrixStack.Entry pose, Vec3d camera, double minX, double maxX, double tick, double y0, double z0, double y1, double z1, float opacity, RibbonPhase phase, int side) {
         double speed = Tailwind.CONFIG.snow.ribbonSpeed() * phase.speedScale();
-        double uOrigin = (minX - tick * speed) / TILE_SIZE + phase.u();
+        double uOrigin = (minX - tick * speed) / TILE_WIDTH + phase.u();
         uOrigin -= Math.floor(uOrigin);
 
         double crossSpan = Math.hypot(y1 - y0, z1 - z0);
         if (crossSpan <= 0.0) return;
 
         double vOrigin = phase.v();
-        if (side != 0) vOrigin -= tick * RIBBON_FALL_SPEED * phase.speedScale() / TILE_SIZE;
+        if (side != 0) vOrigin -= tick * RIBBON_FALL_SPEED * phase.speedScale() / TILE_HEIGHT;
         vOrigin -= Math.floor(vOrigin);
 
-        float v0 = (float) (vOrigin + crossSpan / TILE_SIZE);
+        float v0 = (float) (vOrigin + crossSpan / TILE_HEIGHT);
         float v1 = (float) vOrigin;
         double x = minX;
         while (x < maxX) {
             double next = Math.min(maxX, (Math.floor(x / SEGMENT_LENGTH) + 1.0) * SEGMENT_LENGTH);
 
-            float u0 = (float) (uOrigin + (x - minX) / TILE_SIZE);
-            float u1 = (float) (uOrigin + (next - minX) / TILE_SIZE);
+            float u0 = (float) (uOrigin + (x - minX) / TILE_WIDTH);
+            float u1 = (float) (uOrigin + (next - minX) / TILE_WIDTH);
 
             int alpha0 = edgeAlpha(x, minX, maxX, opacity);
             int alpha1 = edgeAlpha(next, minX, maxX, opacity);
