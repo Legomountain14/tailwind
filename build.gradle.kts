@@ -36,6 +36,7 @@ loom {
 			vmArg("--enable-native-access=ALL-UNNAMED")
 		}
 	}
+	accessWidenerPath = file("src/main/resources/tailwind.accesswidener")
 }
 
 dependencies {
