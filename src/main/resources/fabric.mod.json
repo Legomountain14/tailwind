@@ -3,13 +3,9 @@
 	"id": "tailwind",
 	"version": "${version}",
 	"name": "Tailwind",
-	"description": "This is an example description! Tell everyone what your mod is about!",
-	"authors": [ "zn0n_", "rezelyn" ],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "MIT",
+	"description": "Tailwind makes your Wathe modpack FLIPPIN' FAST! Expect greatness, at the cost of...not much!",
+	"authors": [ "zn0n_", "rezelyn", "Legomountain14" ],
+	"license": "CC-BY-NC-SA 4.0",
 	"icon": "assets/tailwind/icon.png",
 	"environment": "client",
 	"entrypoints": {
