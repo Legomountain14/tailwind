@@ -1,9 +1,18 @@
 # Tailwind
 
-## Setup
+Tailwind is an optimization mod for [Wathe](https://modrinth.com/project/XoU7Lf7D), to bring sodium 0.8 compatibility and many performance improvements.
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+## Optimizations:
 
-## License
+- Make sodium not rebuild the chunk cache every frame while on the train.
+- Replace the default camera shake system with a world shake system to prevent more chunk cache tomfoolery with iris shaders.
+- Replace the default snow particle system with a combination of particles and 2d textures rendered alongside the train.
 
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+## Fixes:
+
+- Fix the Wathe bug that causes the game to crash when starting the game for the first time.
+
+## Compatibility:
+- Wathe - [1.4.1-1.21.1](https://modrinth.com/mod/wathe/version/1.4.1-1.21.1)
+- Sodium - [mc1.21.1-0.8.13-fabric](https://modrinth.com/mod/sodium/version/mc1.21.1-0.8.13-fabric) and [mc1.21.1-0.8.14-beta.3-fabric](https://modrinth.com/mod/sodium/version/mc1.21.1-0.8.14-beta.3-fabric)
+- Iris shaders - [1.8.14-beta.1+1.21.1-fabric](https://modrinth.com/mod/iris/version/1.8.14-beta.1+1.21.1-fabric)
