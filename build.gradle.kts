@@ -10,11 +10,10 @@ fun env(key: String): String = providers.environmentVariable(key).orElse("").get
 fun present(key: String): Boolean = providers.environmentVariable(key).isPresent
 fun prop(key: String): String = property(key)!!.toString()
 
-val buildNum = providers.environmentVariable("GITHUB_RUN_NUMBER")
-	.filter { it.isNotBlank() }
-	.map { "build.$it" }
-	.orElse("local")
-	.get()
+val buildNum = env("GITHUB_RUN_NUMBER")
+	.takeIf { it.isNotBlank() }
+	?.let { "build.$it" }
+	?: "local"
 
 version = "${prop("mod.version")}+mc${prop("env.minecraft")}"
 base.archivesName = prop("mod.archives_base_name")
@@ -45,7 +44,7 @@ repositories {
 loom {
 	runs {
 		named("client") {
-			vmArg("--enable-native-access=ALL-UNNAMED")
+			jvmArguments.add("--enable-native-access=ALL-UNNAMED")
 		}
 	}
 	accessWidenerPath = file("src/main/resources/tailwind.accesswidener")
@@ -124,7 +123,7 @@ publishMods {
 		else -> error("Invalid mod.release: $release")
 	}
 	modLoaders.add("fabric")
-	dryRun = !present("MODRINTH_TOKEN")
+	dryRun = !present("MODRINTH_TOKEN") || !present("GITHUB_TOKEN")
 
 	modrinth {
 		projectId = prop("publish.modrinth")
@@ -146,6 +145,13 @@ publishMods {
 		optional {
 			slug = "iris"
 		}
+	}
+
+	github {
+		repository = env("GITHUB_REPOSITORY")
+		accessToken = env("GITHUB_TOKEN")
+		commitish = env("GITHUB_SHA")
+		tagName = "v${prop("mod.version")}"
 	}
 }
 

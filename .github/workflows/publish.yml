@@ -1,11 +1,22 @@
 name: Publish
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
+      pub_modrinth:
+        type: boolean
+        description: "Publish to Modrinth"
+        default: true
+      pub_github:
+        type: boolean
+        description: "Publish to GitHub"
+        default: true
       update_readme:
         type: boolean
-        description: "Update modrinth description"
+        description: "Update Modrinth description"
         default: false
 
 jobs:
@@ -29,16 +40,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Publish to Modrinth
+        if: inputs.pub_modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: |
-          echo "Publishing to Modrinth..."
-          ./gradlew publishMods
+        run: ./gradlew publishModrinth
+
+      - name: Publish to GitHub
+        if: inputs.pub_github
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew publishGithub
 
       - name: Update Modrinth description
-        if: github.event.inputs.update_readme
+        if: inputs.update_readme
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: |
-          echo "Updating Modrinth description..."
-          ./gradlew modrinthSyncBody
+        run: ./gradlew modrinthSyncBody
