@@ -17,6 +17,7 @@
 		"mixinsquared": [ "dev.zn0n.tailwind.mixin.plugin.TailwindMS" ],
 		"mixinsquared-adjuster": [ "dev.zn0n.tailwind.mixin.plugin.IrisMixinAdjuster" ]
 	},
+	"accessWidener": "tailwind.accesswidener",
 	"mixins": [ "tailwind.mixins.json" ],
 	"depends": {
 		"fabricloader": ">=${loader}",
