@@ -59,6 +59,7 @@ dependencies {
 
 	modApi("maven.modrinth:wathe:${prop("deps.wathe")}")
 	modImplementation("dev.doctor4t:ratatouille:${prop("deps.ratatouille")}")
+	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-api:${prop("deps.cca")}")
 
 	annotationProcessor("io.wispforest:owo-lib:${prop("deps.owo")}")
 	modImplementation("io.wispforest:owo-lib:${prop("deps.owo")}")
@@ -74,7 +75,6 @@ dependencies {
 	modLocalRuntime("maven.modrinth:midnightlib:${prop("r.deps.midnightlib")}")
 	modLocalRuntime("maven.modrinth:simple-voice-chat:fabric-${prop("env.minecraft")}-${prop("r.deps.voicechat")}")
 	modLocalRuntime("com.terraformersmc:modmenu:${prop("r.deps.mod_menu")}")
-	modLocalRuntime("org.ladysnake.cardinal-components-api:cardinal-components-api:${prop("deps.cca")}")
 }
 
 val targetJavaVersion = 21
