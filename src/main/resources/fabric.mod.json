@@ -14,9 +14,7 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": [ "dev.zn0n.tailwind.Tailwind" ],
-		"mixinsquared": [
-			"dev.zn0n.tailwind.mixin.plugin.TailwindMS"
-		],
+		"mixinsquared": [ "dev.zn0n.tailwind.mixin.plugin.TailwindMS" ],
 		"mixinsquared-adjuster": [ "dev.zn0n.tailwind.mixin.plugin.IrisMixinAdjuster" ]
 	},
 	"mixins": [ "tailwind.mixins.json" ],

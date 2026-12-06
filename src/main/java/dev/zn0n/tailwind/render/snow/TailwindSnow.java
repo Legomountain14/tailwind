@@ -22,10 +22,9 @@ public class TailwindSnow {
     private static final RenderLayer LAYER = RenderLayer.getEntityTranslucent(Tailwind.tex("environment", "train_snow"));
     private static final int MAX_LAYERS = 12;
     private static final int SEGMENT_LENGTH = 4;
-    private static final double NOSE_LENGTH = 12.0;
+    private static final double TILE_SIZE = 16.0;
     private static final double END_FADE = 8.0;
     private static final double RIBBON_FALL_SPEED = 0.08;
-    private static final double ROOF_DROP = 0.75;
     private static final RibbonPhase[][] RIBBON_PHASES = createRibbonPhases();
 
     private static ClientWorld activeWorld;
@@ -113,8 +112,8 @@ public class TailwindSnow {
 
         Vec3d camera = context.camera().getPos();
         double range = Math.max(8, Tailwind.CONFIG.snow.ribbonRange());
-        double minX = Math.max(hull.minX - NOSE_LENGTH, camera.x - range);
-        double maxX = Math.min(hull.maxX + NOSE_LENGTH, camera.x + range);
+        double minX = Math.max(hull.minX, camera.x - range);
+        double maxX = Math.min(hull.maxX, camera.x + range);
         if (maxX <= minX || camera.z < hull.minZ - range || camera.z > hull.maxZ + range) return;
 
         float delta = context.tickCounter().getTickDelta(false);
@@ -132,40 +131,50 @@ public class TailwindSnow {
 
         for (int layer = Math.min(layers, MAX_LAYERS) - 1; layer >= 0; layer--) {
             double distance = firstDistance + layer * spacing;
+
+            double minY = hull.minY - sidePadding;
+            double maxY = hull.maxY + sidePadding + distance;
+
+            double minZ = hull.minZ - distance;
+            double maxZ = hull.maxZ + distance;
+
             RibbonPhase[] phases = RIBBON_PHASES[phaseStart + layer];
-            drawRibbon(vertices, pose, camera, hull, minX, maxX, tick, distance, opacity, phases[0], -1, sidePadding);
-            drawRibbon(vertices, pose, camera, hull, minX, maxX, tick, distance, opacity, phases[1], 1, sidePadding);
-            drawRibbon(vertices, pose, camera, hull, minX, maxX, tick, distance, opacity, phases[2], 0, sidePadding);
+
+            drawRibbon(vertices, pose, camera, minX, maxX, tick, minY, minZ, maxY, minZ, opacity, phases[0], -1);
+            drawRibbon(vertices, pose, camera, minX, maxX, tick, minY, maxZ, maxY, maxZ, opacity, phases[1], 1);
+            drawRibbon(vertices, pose, camera, minX, maxX, tick, maxY, minZ, maxY, maxZ, opacity, phases[2], 0);
         }
     }
 
-    private static void drawRibbon(VertexConsumer vertices, MatrixStack.Entry pose, Vec3d camera, Box hull, double minX, double maxX, double tick, double distance, float opacity, RibbonPhase phase, int side, double sidePadding) {
+    private static void drawRibbon(VertexConsumer vertices, MatrixStack.Entry pose, Vec3d camera, double minX, double maxX, double tick, double y0, double z0, double y1, double z1, float opacity, RibbonPhase phase, int side) {
         double speed = Tailwind.CONFIG.snow.ribbonSpeed() * phase.speedScale();
-        double uOrigin = minX / 16 - tick * speed / 16 + phase.u();
+        double uOrigin = (minX - tick * speed) / TILE_SIZE + phase.u();
         uOrigin -= Math.floor(uOrigin);
 
-        double baseSpan = side == 0 ? hull.maxZ - hull.minZ : hull.maxY - hull.minY;
-        double crossSpan = baseSpan + 2.0 * sidePadding;
-        double repeatsAcross = 2.0 * crossSpan / Math.max(1.0, baseSpan);
+        double crossSpan = Math.hypot(y1 - y0, z1 - z0);
+        if (crossSpan <= 0.0) return;
 
-        double vOrigin = side == 0 ? phase.v() : phase.v() - tick * RIBBON_FALL_SPEED * phase.speedScale() * repeatsAcross / crossSpan;
+        double vOrigin = phase.v();
+        if (side != 0) vOrigin -= tick * RIBBON_FALL_SPEED * phase.speedScale() / TILE_SIZE;
         vOrigin -= Math.floor(vOrigin);
 
-        float topV = (float) vOrigin;
-        float bottomV = (float) (vOrigin + repeatsAcross);
-
+        float v0 = (float) (vOrigin + crossSpan / TILE_SIZE);
+        float v1 = (float) vOrigin;
         double x = minX;
         while (x < maxX) {
             double next = Math.min(maxX, (Math.floor(x / SEGMENT_LENGTH) + 1.0) * SEGMENT_LENGTH);
-            float u = (float) (uOrigin + (x - minX) / 16);
-            float nextU = (float) (uOrigin + (next - minX) / 16);
-            int alpha = edgeAlpha(x, minX, maxX, opacity);
-            int nextAlpha = edgeAlpha(next, minX, maxX, opacity);
 
-            vertex(vertices, pose, camera, hull, x, distance, side, false, u, bottomV, alpha, sidePadding);
-            vertex(vertices, pose, camera, hull, next, distance, side, false, nextU, bottomV, nextAlpha, sidePadding);
-            vertex(vertices, pose, camera, hull, next, distance, side, true, nextU, topV, nextAlpha, sidePadding);
-            vertex(vertices, pose, camera, hull, x, distance, side, true, u, topV, alpha, sidePadding);
+            float u0 = (float) (uOrigin + (x - minX) / TILE_SIZE);
+            float u1 = (float) (uOrigin + (next - minX) / TILE_SIZE);
+
+            int alpha0 = edgeAlpha(x, minX, maxX, opacity);
+            int alpha1 = edgeAlpha(next, minX, maxX, opacity);
+
+            vertex(vertices, pose, camera, x, y0, z0, u0, v0, alpha0, side);
+            vertex(vertices, pose, camera, next, y0, z0, u1, v0, alpha1, side);
+            vertex(vertices, pose, camera, next, y1, z1, u1, v1, alpha1, side);
+            vertex(vertices, pose, camera, x, y1, z1, u0, v1, alpha0, side);
+
             x = next;
         }
     }
@@ -175,18 +184,7 @@ public class TailwindSnow {
         return (int) (255.0 * opacity * MathHelper.clamp(edge / END_FADE, 0.0, 1.0));
     }
 
-    private static void vertex(VertexConsumer vertices, MatrixStack.Entry pose, Vec3d camera, Box hull, double x, double distance, int side, boolean farEdge, float u, float v, int alpha, double sidePadding) {
-        double y;
-        double z;
-        if (side == 0) {
-            y = hull.maxY + distance + (farEdge ? ROOF_DROP : 0.0);
-            z = farEdge ? hull.maxZ : hull.minZ;
-        } else {
-            y = farEdge ? hull.maxY + sidePadding : hull.minY - sidePadding;
-            double wall = side < 0 ? hull.minZ : hull.maxZ;
-            z = wall + side * distance;
-        }
-
+    private static void vertex(VertexConsumer vertices, MatrixStack.Entry pose, Vec3d camera, double x, double y, double z, float u, float v, int alpha, int side) {
         BlockPos pos = BlockPos.ofFloored(x, y, z);
         vertices.vertex(pose.getPositionMatrix(), (float) (x - camera.x), (float) (y - camera.y), (float) (z - camera.z))
                 .color(255, 255, 255, alpha)
