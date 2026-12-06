@@ -133,17 +133,18 @@ publishMods {
 
 		requires {
 			slug = "fabric-api"
-			version = prop("deps.fapi")
 		}
 
 		requires {
 			slug = "wathe"
-			version = prop("deps.wathe")
 		}
 
-		incompatible {
+		optional {
 			slug = "sodium"
-			version = "<0.8"
+		}
+
+		optional {
+			slug = "iris"
 		}
 	}
 }
