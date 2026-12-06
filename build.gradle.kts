@@ -1,13 +1,25 @@
 plugins {
 	id("com.modrinth.minotaur") version "2+"
+	id("me.modmuss50.mod-publish-plugin") version "1.0.+"
 	id("fabric-loom") version "1.19+"
 	id("maven-publish")
 	id("java")
 }
 
-version = "${property("mod.version")}+mc${property("env.minecraft")}"
-base.archivesName = property("mod.archives_base_name").toString()
-group = property("mod.maven_group")!!
+fun env(key: String): String = providers.environmentVariable(key).orElse("").get()
+fun present(key: String): Boolean = providers.environmentVariable(key).isPresent
+fun prop(key: String): String = property(key)!!.toString()
+
+val buildNum = providers.environmentVariable("GITHUB_RUN_NUMBER")
+	.filter { it.isNotBlank() }
+	.map { "build.$it" }
+	.orElse("local")
+	.get()
+
+version = "${prop("mod.version")}+mc${prop("env.minecraft")}"
+base.archivesName = prop("mod.archives_base_name")
+group = prop("mod.maven_group")
+
 
 repositories {
 	mavenCentral()
@@ -40,32 +52,29 @@ loom {
 }
 
 dependencies {
-	minecraft("com.mojang:minecraft:${property("env.minecraft")}")
-	mappings("net.fabricmc:yarn:${property("env.yarn")}:v2")
-	modImplementation("net.fabricmc:fabric-loader:${property("env.loader")}")
-	modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fapi")}")
+	minecraft("com.mojang:minecraft:${prop("env.minecraft")}")
+	mappings("net.fabricmc:yarn:${prop("env.yarn")}:v2")
+	modImplementation("net.fabricmc:fabric-loader:${prop("env.loader")}")
+	modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fapi")}")
 
-	modApi("maven.modrinth:wathe:${property("deps.wathe")}")
-	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${property("deps.cca")}")
-	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${property("deps.cca")}")
-	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-world:${property("deps.cca")}")
-	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${property("deps.cca")}")
-	modImplementation("dev.doctor4t:ratatouille:${property("deps.ratatouille")}")
+	modApi("maven.modrinth:wathe:${prop("deps.wathe")}")
+	modImplementation("dev.doctor4t:ratatouille:${prop("deps.ratatouille")}")
 
-	annotationProcessor("io.wispforest:owo-lib:${property("deps.owo")}")
-	modImplementation("io.wispforest:owo-lib:${property("deps.owo")}")
-	include("io.wispforest:owo-sentinel:${property("deps.owo")}")
+	annotationProcessor("io.wispforest:owo-lib:${prop("deps.owo")}")
+	modImplementation("io.wispforest:owo-lib:${prop("deps.owo")}")
+	include("io.wispforest:owo-sentinel:${prop("deps.owo")}")
 
 	implementation("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.9")
 	include("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.3.9")
 
-	modCompileOnly("maven.modrinth:sodium:${property("deps.sodium")}")
-	modLocalRuntime("maven.modrinth:sodium:${property("deps.sodium")}")
-	modCompileOnly("maven.modrinth:iris:${property("deps.iris")}")
-	modLocalRuntime("maven.modrinth:iris:${property("deps.iris")}")
-	modLocalRuntime("maven.modrinth:midnightlib:${property("r.deps.midnightlib")}")
-	modLocalRuntime("maven.modrinth:simple-voice-chat:fabric-${property("env.minecraft")}-${property("r.deps.voicechat")}")
-	modLocalRuntime("com.terraformersmc:modmenu:${property("r.deps.mod_menu")}")
+	modCompileOnly("maven.modrinth:sodium:${prop("deps.sodium")}")
+	modLocalRuntime("maven.modrinth:sodium:${prop("deps.sodium")}")
+	modCompileOnly("maven.modrinth:iris:${prop("deps.iris")}")
+	modLocalRuntime("maven.modrinth:iris:${prop("deps.iris")}")
+	modLocalRuntime("maven.modrinth:midnightlib:${prop("r.deps.midnightlib")}")
+	modLocalRuntime("maven.modrinth:simple-voice-chat:fabric-${prop("env.minecraft")}-${prop("r.deps.voicechat")}")
+	modLocalRuntime("com.terraformersmc:modmenu:${prop("r.deps.mod_menu")}")
+	modLocalRuntime("org.ladysnake.cardinal-components-api:cardinal-components-api:${prop("deps.cca")}")
 }
 
 val targetJavaVersion = 21
@@ -84,13 +93,63 @@ tasks {
 	processResources {
 		duplicatesStrategy = DuplicatesStrategy.INCLUDE
 		val props = mapOf(
-			"version" to project.property("mod.version"),
-			"minecraft" to project.property("env.minecraft"),
-			"loader" to project.property("env.loader"),
-			"wathe" to project.property("deps.wathe"),
-			"owo" to project.property("deps.owo")
+			"version" to prop("mod.version"),
+			"minecraft" to prop("env.minecraft"),
+			"loader" to prop("env.loader"),
+			"wathe" to prop("deps.wathe"),
+			"owo" to prop("deps.owo")
 		)
 		props.forEach { (k, v) -> inputs.property(k, v) }
 		filesMatching("fabric.mod.json") { expand(props) }
 	}
+
+	remapJar {
+		archiveFileName.set("${prop("mod.archives_base_name")}-${prop("mod.version")}+$buildNum-mc${prop("env.minecraft")}")
+	}
+}
+
+val changelogText = rootProject.file("CHANGELOG.md").readText()
+val regex = Regex("""## \[\d+(?:\.\d+)*\] - \d{4}-\d{2}-\d{2}[\s\S]*?(?=\n## \[|$)""")
+val latestChange = regex.find(changelogText)?.value ?: "No changelog available"
+
+publishMods {
+	file = tasks.remapJar.flatMap { it.archiveFile }
+	displayName = "Tailwind ${prop("mod.version")}"
+	version = "${prop("mod.version")}-$buildNum+mc${prop("env.minecraft")}"
+	changelog = latestChange
+	type = when (val release = prop("mod.release").lowercase()) {
+		"stable" -> STABLE
+		"beta" -> BETA
+		"alpha" -> ALPHA
+		else -> error("Invalid mod.release: $release")
+	}
+	modLoaders.add("fabric")
+	dryRun = !present("MODRINTH_TOKEN")
+
+	modrinth {
+		projectId = prop("publish.modrinth")
+		accessToken = env("MODRINTH_TOKEN")
+		minecraftVersions.add("1.21.1")
+
+		requires {
+			slug = "fabric.api"
+			version = prop("deps.fapi")
+		}
+
+		requires {
+			slug = "wathe"
+			version = prop("deps.wathe")
+		}
+
+		incompatible {
+			slug = "sodium"
+			version = "<0.8"
+		}
+	}
+}
+
+modrinth {
+	syncBodyFrom = rootProject.file("README.md").readText()
+	token = env("MODRINTH_TOKEN")
+	projectId = prop("publish.modrinth")
 }
